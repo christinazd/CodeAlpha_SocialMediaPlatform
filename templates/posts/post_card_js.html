@@ -1,0 +1,33 @@
+<script>
+(function() {
+  var csrf = document.getElementById('csrf-token') || document.querySelector('[name=csrfmiddlewaretoken]');
+  var token = csrf ? csrf.value : '';
+  document.querySelectorAll('.like-btn[data-post-id]').forEach(function(btn) {
+    if (btn.tagName !== 'BUTTON') return;
+    btn.addEventListener('click', function() {
+      var postId = this.getAttribute('data-post-id');
+      var countEl = this.querySelector('.count');
+      var wasLiked = this.getAttribute('data-liked') === '1';
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', '/post/' + postId + '/like/');
+      xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+      xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+      xhr.setRequestHeader('X-CSRFToken', token);
+      xhr.onload = function() {
+        if (xhr.status === 200) {
+          var data = JSON.parse(xhr.responseText);
+          countEl.textContent = data.likes_count;
+          if (data.liked) {
+            btn.classList.add('liked');
+            btn.setAttribute('data-liked', '1');
+          } else {
+            btn.classList.remove('liked');
+            btn.setAttribute('data-liked', '0');
+          }
+        }
+      };
+      xhr.send('csrfmiddlewaretoken=' + encodeURIComponent(token));
+    });
+  });
+})();
+</script>
